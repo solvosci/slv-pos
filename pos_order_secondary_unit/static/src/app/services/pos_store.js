@@ -59,6 +59,10 @@ patch(PosStore.prototype, {
         return { unit: payload.unit, pieces };
     },
 
+    /**
+     * @returns {Promise<{unit: Object, pieces: number}|undefined>} the choice
+     *      applied to the selected line, undefined when cancelled
+     */
     async editSelectedLineSecondaryUomQty() {
         const line = this.getOrder()?.getSelectedOrderline();
         const unit = line?.secondary_uom_id || line?.productSecondaryUnit;
@@ -74,5 +78,6 @@ patch(PosStore.prototype, {
         if (choice) {
             line.setSecondaryUomQty(choice.pieces, choice.unit);
         }
+        return choice;
     },
 });

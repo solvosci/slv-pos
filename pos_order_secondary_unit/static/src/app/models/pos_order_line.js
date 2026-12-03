@@ -8,21 +8,60 @@ import { patch } from "@web/core/utils/patch";
 patch(PosOrderline.prototype, {
     setup() {
         super.setup(...arguments);
-        // Refund lines created from the ticket screen: inherit the unit and an
-        // estimate of the pieces from the refunded line.
+        // Refund lines created from the ticket screen inherit the unit and the
+        // pieces of the refunded line.
         const refunded = this.refunded_orderline_id;
         if (refunded?.secondary_uom_id && !this.secondary_uom_id) {
-            let pieces = refunded.secondary_uom_qty;
-            if (refunded.qty && Math.abs(this.qty) !== Math.abs(refunded.qty)) {
-                pieces = refunded.secondary_uom_id.uom_id.round(
-                    (refunded.secondary_uom_qty * Math.abs(this.qty)) / Math.abs(refunded.qty)
-                );
-            }
             this.update({
                 secondary_uom_id: refunded.secondary_uom_id,
-                secondary_uom_qty: -Math.abs(pieces),
+                secondary_uom_qty: -this.getRefundSecondaryQty(),
             });
         }
+    },
+
+    setQuantity() {
+        const result = super.setQuantity(...arguments);
+        // A refund line whose weight changes refunds a different number of pieces.
+        if (result === true && this.isSecondaryUnitRefund) {
+            this.update({ secondary_uom_qty: -this.getRefundSecondaryQty() });
+        }
+        return result;
+    },
+
+    /** Refund line still using the unit of the refunded line. */
+    get isSecondaryUnitRefund() {
+        const refundedUnit = this.refunded_orderline_id?.secondary_uom_id;
+        return Boolean(refundedUnit && this.secondary_uom_id?.id === refundedUnit.id);
+    },
+
+    /**
+     * Pieces (positive) given back by this refund line. Refunding all the
+     * weight still to refund gives back exactly the pieces still to refund
+     * (also after previous partial refunds); a partial refund is estimated in
+     * whole pieces from the average weight of a piece.
+     * NB: in Odoo 19 every UoM rounds to "Product Unit" (0.01), so
+     * ``uom.round()`` must not be used to round pieces (2 x 2.3 / 3 = 1.53).
+     */
+    getRefundSecondaryQty() {
+        const refunded = this.refunded_orderline_id;
+        const qty = Math.abs(this.qty);
+        const soldQty = Math.abs(refunded.qty);
+        const soldPieces = Math.abs(refunded.secondary_uom_qty || 0);
+        if (!soldPieces || this.product_id.uom_id.isZero(qty)) {
+            return 0;
+        }
+        const otherRefunds = (refunded.refund_orderline_ids || []).filter(
+            (line) => line.uuid !== this.uuid && line.order_id?.state !== "cancel"
+        );
+        const refundedSum = (field) =>
+            otherRefunds.reduce((sum, line) => sum + Math.abs(line[field] || 0), 0);
+        const remainingPieces = Math.max(soldPieces - refundedSum("secondary_uom_qty"), 0);
+        const remainingQty = soldQty - refundedSum("qty");
+        if (!soldQty || !this.product_id.uom_id.isNegative(qty - remainingQty)) {
+            return remainingPieces;
+        }
+        const estimate = Math.max(Math.round((soldPieces * qty) / soldQty), 1);
+        return remainingPieces ? Math.min(estimate, remainingPieces) : estimate;
     },
 
     /**
@@ -63,17 +102,14 @@ patch(PosOrderline.prototype, {
         return this.product_id.uom_id.round(pieces * (unit?.factor || 1));
     },
 
-    /** Pieces estimated from the current primary qty. */
+    /** Whole pieces estimated from the current primary qty (3.1 kg / 1.5 = 2). */
     getSecondaryQtyFromQty(unit = this.secondary_uom_id) {
-        if (!unit?.factor) {
+        if (!unit?.factor || this.product_id.uom_id.isZero(this.qty)) {
             return 0;
         }
-        const pieces = unit.uom_id.round(this.qty / unit.factor);
         // Never show 0 pieces for a non-zero weight.
-        if (!pieces && this.qty) {
-            return Math.sign(this.qty) * (unit.uom_id.rounding || 1);
-        }
-        return pieces;
+        const pieces = Math.max(Math.round(Math.abs(this.qty) / unit.factor), 1);
+        return Math.sign(this.qty) * pieces;
     },
 
     /**
@@ -108,6 +144,8 @@ patch(PosOrderline.prototype, {
         this.update({ secondary_uom_id: unit, secondary_uom_qty: signedPieces });
         if (recomputeQty) {
             this.setQuantity(this.getSecondaryEstimatedQty(signedPieces, unit));
+            // Refund lines re-estimate the pieces in setQuantity: keep the typed ones.
+            this.update({ secondary_uom_qty: signedPieces });
         }
     },
 
