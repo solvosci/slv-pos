@@ -1,4 +1,4 @@
-# Copyright 2026 Solvos
+# Copyright 2026 Solvos Consultoría Informática, S.L. (<https://www.solvos.es>)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 from odoo.tests import tagged
 
@@ -99,6 +99,26 @@ class TestPosOrderSecondaryUnit(TestPoSCommon):
         self.assertEqual(refund.lines.secondary_uom_id, self.cake_piece)
         self.assertAlmostEqual(refund.lines.secondary_uom_qty, -2.0)
         self.assertAlmostEqual(refund.lines.qty, -3.0)
+
+    def test_partial_refund_estimates_whole_pieces(self):
+        """2 cakes (3.1 kg): a partial refund never gives 1.48 pieces."""
+        self.open_new_session()
+        line = self._sync_cake_order(3.1, 2).lines
+        self.assertEqual(line._get_refund_secondary_uom_qty(2.3), 1.0)
+        self.assertEqual(line._get_refund_secondary_uom_qty(0.4), 1.0)
+        self.assertEqual(line._get_refund_secondary_uom_qty(3.1), 2.0)
+
+    def test_refund_rest_after_partial_refund(self):
+        """2 cakes (3.1 kg), 1 cake (1.5 kg) already refunded: refunding the
+        remaining 1.6 kg gives back exactly 1 piece (not 2 x 1.6 / 3.1 = 1.03)."""
+        self.open_new_session()
+        order = self._sync_cake_order(3.1, 2)
+        first = self.env["pos.order"].browse(order.refund()["res_id"])
+        first.lines.write({"qty": -1.5, "secondary_uom_qty": -1})
+        self.env.invalidate_all()
+        second = self.env["pos.order"].browse(order.refund()["res_id"])
+        self.assertAlmostEqual(second.lines.qty, -1.6)
+        self.assertAlmostEqual(second.lines.secondary_uom_qty, -1.0)
 
     def test_label(self):
         self.open_new_session()

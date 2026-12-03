@@ -9,11 +9,14 @@
    is only recalculated if it was still the automatic estimate.
 5. Different sizes of the same product go in **separate lines**
    (2 × Ud1.5 and 1 × Ud2): lines with pieces are never merged.
-6. Line, receipt and invoice show `3,10  Tarta de queso` + `2 Ud1.5 de 1,5 kg`.
+6. Line, receipt and invoice show the number of pieces, their unit of measure
+   and the name of the secondary unit.
 7. Barcode scans do not ask: pieces are estimated as weight / factor of the
    default unit and can be fixed with the pieces button.
-8. Refunds from the ticket screen inherit the unit and the pieces (proportional
-   estimate for partial refunds).
+8. Refunds inherit the unit and the pieces: refunding all the pending weight
+   gives back exactly the pending pieces (also after earlier partial refunds);
+   a partial refund is estimated in whole pieces and can be fixed with the
+   pieces button.
 
 Bridge modules (auto-installed):
 

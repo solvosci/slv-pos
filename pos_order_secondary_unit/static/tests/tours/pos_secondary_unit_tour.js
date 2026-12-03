@@ -1,4 +1,4 @@
-// Copyright 2026 Solvos
+// Copyright 2026 Solvos Consultoría Informática, S.L. (<https://www.solvos.es>)
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";

@@ -1,4 +1,4 @@
-# Copyright 2026 Solvos
+# Copyright 2026 Solvos Consultoría Informática, S.L. (<https://www.solvos.es>)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 {
     "name": "POS Order Secondary Unit",
@@ -7,8 +7,8 @@
     "version": "19.0.1.0.0",
     "development_status": "Beta",
     "category": "Sales/Point of Sale",
-    "website": "https://www.solvos.es",
-    "author": "Solvos",
+    "website": "https://github.com/solvosci/slv-pos",
+    "author": "Solvos, Odoo Community Association (OCA)",
     "license": "AGPL-3",
     "application": False,
     "installable": True,
