@@ -1,4 +1,4 @@
-# Copyright 2026 Solvos
+# Copyright 2026 Solvos Consultoría Informática, S.L. (<https://www.solvos.es>)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 from odoo.tests import tagged
 

@@ -1,4 +1,4 @@
-// Copyright 2026 Solvos
+// Copyright 2026 Solvos Consultoría Informática, S.L. (<https://www.solvos.es>)
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
@@ -23,7 +23,11 @@ patch(PosStore.prototype, {
         if (configure) {
             // Interactive add (tap on product): ask unit + how many.
             const choice = await this.askSecondaryUnit(line, unit, 1);
-            line.setSecondaryUomQty(choice?.pieces || 1, choice?.unit || unit, {
+            if (!choice) {
+                line.order_id.removeOrderline(line);
+                return;
+            }
+            line.setSecondaryUomQty(choice.pieces, choice.unit, {
                 forceEstimate: true,
             });
         } else {
@@ -59,6 +63,10 @@ patch(PosStore.prototype, {
         return { unit: payload.unit, pieces };
     },
 
+    /**
+     * @returns {Promise<{unit: Object, pieces: number}|undefined>} the choice
+     *      applied to the selected line, undefined when cancelled
+     */
     async editSelectedLineSecondaryUomQty() {
         const line = this.getOrder()?.getSelectedOrderline();
         const unit = line?.secondary_uom_id || line?.productSecondaryUnit;
@@ -74,5 +82,6 @@ patch(PosStore.prototype, {
         if (choice) {
             line.setSecondaryUomQty(choice.pieces, choice.unit);
         }
+        return choice;
     },
 });
