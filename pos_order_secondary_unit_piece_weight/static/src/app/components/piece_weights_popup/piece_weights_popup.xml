@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Solvos
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_order_secondary_unit_piece_weight.PieceWeightsPopup">
+        <Dialog title="title" bodyClass="'d-flex flex-column justify-content-center o_piece_weights_popup'" size="'md'">
+            <div class="text-center fw-bold fs-5 mb-2 o_piece_weights_current" t-esc="pieceLabel" />
+            <div class="input-symbol mb-2">
+                <div class="popup-input value active form-control form-control-lg text-center">
+                    <span class="input-value" t-esc="state.buffer" />
+                    <span class="ms-2 text-muted" t-esc="props.uomName" />
+                </div>
+            </div>
+            <div t-if="state.weights.length" class="text-center mb-2 o_piece_weights_list">
+                <t t-foreach="state.weights" t-as="pieceWeight" t-key="pieceWeight_index">
+                    <button
+                        type="button"
+                        class="btn btn-sm me-1 mb-1 o_piece_weight"
+                        t-att-class="pieceWeight_index === state.index ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-att-data-piece="pieceWeight_index + 1"
+                        t-on-click="() => this.goTo(pieceWeight_index)"
+                    >
+                        <t t-esc="pieceWeight_index + 1" />: <t t-esc="formatWeight(pieceWeight)" />
+                    </button>
+                </t>
+                <div class="mt-1 text-muted" t-esc="totalLabel" />
+            </div>
+            <Numpad />
+            <t t-set-slot="footer">
+                <div class="d-flex flex-grow-1 justify-content-center w-100">
+                    <button
+                        t-att-disabled="state.index === 0"
+                        class="btn btn-secondary btn-lg lh-lg o-default-button me-2 flex-fill o_piece_weights_previous"
+                        t-on-click="previous"
+                    >
+                        Previous
+                    </button>
+                    <button
+                        t-att-disabled="!isValid"
+                        class="btn btn-primary btn-lg lh-lg o-default-button me-2 flex-fill"
+                        t-on-click="next"
+                    >
+                        <t t-if="isLastPiece">Confirm</t>
+                        <t t-else="">Next</t>
+                    </button>
+                    <button class="btn btn-secondary btn-lg lh-lg o-default-button flex-fill o_piece_weights_discard" t-on-click="() => props.close()">
+                        Discard
+                    </button>
+                </div>
+            </t>
+        </Dialog>
+    </t>
+</templates>
