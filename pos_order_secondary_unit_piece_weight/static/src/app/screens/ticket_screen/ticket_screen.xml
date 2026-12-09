@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+    <t
+        t-name="pos_order_secondary_unit_piece_weight.TicketScreen"
+        t-inherit="point_of_sale.TicketScreen"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//div[hasclass('control-buttons')]" position="inside">
+            <button
+                t-if="pieceWeightsLine"
+                class="control-button btn btn-secondary btn-lg lh-lg flex-grow-1 flex-shrink-1 o_piece_weights_refund"
+                t-on-click="onClickPieceWeights"
+            >
+                <i class="fa fa-cubes me-1" />Pieces
+            </button>
+        </xpath>
+    </t>
+</templates>
