@@ -1,12 +1,10 @@
 // Copyright 2026 Solvos Consultoría Informática, S.L. (<https://www.solvos.es>)
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import { TicketScreen } from "@point_of_sale/app/screens/ticket_screen/ticket_screen";
-import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { formatFloat } from "@web/core/utils/numbers";
 import { patch } from "@web/core/utils/patch";
-import { PieceWeightsPopup } from "../../components/piece_weights_popup/piece_weights_popup";
 
 patch(TicketScreen.prototype, {
     /** Selected line of the paid order, if it is refunded by pieces. */
@@ -44,11 +42,7 @@ patch(TicketScreen.prototype, {
             });
             return;
         }
-        const payload = await makeAwaitable(this.dialog, PieceWeightsPopup, {
-            productName: line.getFullProductName(),
-            pieces,
-            uomName: line.product_id.uom_id.name,
-        });
+        const payload = await this.pos.getPieceWeights(line, pieces);
         if (payload) {
             this.numberBuffer.reset();
             this._onUpdateSelectedOrderline({ buffer: formatFloat(payload.total, { digits: [69, 3] }) });

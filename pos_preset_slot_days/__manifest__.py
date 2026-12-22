@@ -14,6 +14,7 @@
     "data": ["views/pos_preset_views.xml"],
     "assets": {
         "point_of_sale._assets_pos": [
+            "pos_preset_slot_days/static/src/app/components/navbar/pos_preset_slot_days.esm.js",
             "pos_preset_slot_days/static/src/app/models/pos_preset_slot_days.esm.js",
         ],
     },
