@@ -53,7 +53,13 @@ patch(PosStore.prototype, {
 
     async getPieceWeights(line, pieces) {
         if (line.isWeighedWithScale) {
-            return this.weighPiecesWithScale(line, pieces);
+            const total = await this.weighPiecesWithScale(line, pieces);
+            if (total > 0) {
+                return { total: total };
+            }
+            if (total !== null) {
+                return;
+            }
         }
         return makeAwaitable(this.dialog, PieceWeightsPopup, {
             productName: line.getFullProductName(),
@@ -62,7 +68,7 @@ patch(PosStore.prototype, {
         });
     },
 
-    async weighPiecesWithScale(line, pieces) {
+    weighPiecesWithScale(line, pieces) {
         const decimalAccuracy = this.models["decimal.precision"].find(
             (dp) => dp.name === "Product Unit"
         ).digits;
@@ -75,9 +81,18 @@ patch(PosStore.prototype, {
         }
         const unitPrice = line.product_id.getTaxDetails({ overridedValues }).total_included;
         this.scale.setProduct(line.product_id, decimalAccuracy, unitPrice);
-        const total = await makeAwaitable(this.dialog, ScaleScreen, { pieces: pieces });
-        if (total > 0) {
-            return { total: total };
-        }
+        return new Promise((resolve) => {
+            let total;
+            this.dialog.add(
+                ScaleScreen,
+                {
+                    pieces: pieces,
+                    getPayload: (value) => {
+                        total = value;
+                    },
+                },
+                { onClose: () => resolve(total) }
+            );
+        });
     },
 });

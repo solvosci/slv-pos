@@ -13,6 +13,10 @@ patch(ScaleScreen.prototype, {
         this.pieceState = useState({ current: 1, total: 0 });
     },
 
+    get isLastPiece() {
+        return !this.props.pieces || this.pieceState.current === this.props.pieces;
+    },
+
     get pieceLabel() {
         return _t("Piece %(piece)s of %(pieces)s", {
             piece: this.pieceState.current,

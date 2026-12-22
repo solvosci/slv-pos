@@ -8,5 +8,19 @@
         <xpath expr="//h4[hasclass('modal-title')]" position="inside">
             <div t-if="props.pieces" class="fs-5 fw-normal o_piece_weights_current" t-esc="pieceLabel" />
         </xpath>
+        <xpath expr="//button[hasclass('buy-product')]" position="attributes">
+            <attribute name="t-if">isLastPiece</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('buy-product')]" position="after">
+            <button
+                t-if="!isLastPiece"
+                class="btn btn-lg btn-primary d-flex align-items-center justify-content-center mx-2 mb-2 cursor-pointer w-100 o_piece_weights_next"
+                t-on-click="confirm"
+                t-att-disabled="!scale.isWeightValid"
+            >
+                Next
+                <i class="fa fa-angle-double-right ms-2" />
+            </button>
+        </xpath>
     </t>
 </templates>

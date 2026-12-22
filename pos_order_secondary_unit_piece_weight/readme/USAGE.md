@@ -22,11 +22,12 @@
 With an electronic scale, the scale screen opens instead of the popup, after
 choosing unit and pieces (not before):
 
-1. *Piece 1 of 2*: put the piece on the scale and press *Order*.
+1. *Piece 1 of 2*: put the piece on the scale and press *Next*.
 2. Take it off and put the next one: *Piece 2 of 2*, press *Order*.
 3. The line weight is the sum of the weights.
 
-- Two pieces weighed together: weigh them in the first one and press *Order*
-  with the scale empty in the next one.
+- Two pieces weighed together: weigh them in the first one and confirm the
+  next one with the scale empty.
 - Closing the scale screen works as *Discard*.
+- If the scale fails, the popup opens after the error to type the weights.
 - The pieces button and refunds in the ticket screen also weigh on the scale.
