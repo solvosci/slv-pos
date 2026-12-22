@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+    <t
+        t-name="pos_order_secondary_unit_piece_weight.ScaleScreen"
+        t-inherit="point_of_sale.ScaleScreen"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//h4[hasclass('modal-title')]" position="inside">
+            <div t-if="props.pieces" class="fs-5 fw-normal o_piece_weights_current" t-esc="pieceLabel" />
+        </xpath>
+    </t>
+</templates>
