@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Solvos Consultoría Informática, S.L. (<https://www.solvos.es>)
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.pos_scale_webusb</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_connected_devices_section']" position="inside">
+                <setting
+                    id="pos_scale_webusb"
+                    string="USB Scale"
+                    help="Weigh with a scale connected by USB to this device, without an IoT Box"
+                >
+                    <field name="pos_iface_scale_webusb" />
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
