@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 09:04+0000\n"
-"PO-Revision-Date: 2026-12-22 09:04+0000\n"
+"POT-Creation-Date: 2026-12-23 07:45+0000\n"
+"PO-Revision-Date: 2026-12-23 07:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -53,8 +53,7 @@ msgstr "Configuración del TPV"
 #. odoo-javascript
 #: code:addons/pos_scale_webusb/static/src/app/screens/scale_screen/scale_service.js:0
 msgid "This browser cannot use USB devices: open the Point of Sale in Chrome."
-msgstr ""
-"Este navegador no puede usar dispositivos USB: abra el TPV en Chrome."
+msgstr "Este navegador no puede usar dispositivos USB: abra el TPV en Chrome."
 
 #. module: pos_scale_webusb
 #: model:ir.model.fields,field_description:pos_scale_webusb.field_pos_config__iface_scale_webusb
@@ -62,6 +61,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pos_scale_webusb.res_config_settings_view_form
 msgid "USB Scale"
 msgstr "Balanza USB"
+
+#. module: pos_scale_webusb
+#. odoo-javascript
+#: code:addons/pos_scale_webusb/static/src/app/screens/scale_screen/scale_screen.xml:0
+msgid "Weigh by hand"
+msgstr "Pesar a mano"
 
 #. module: pos_scale_webusb
 #: model:ir.model.fields,help:pos_scale_webusb.field_pos_config__iface_scale_webusb
@@ -76,7 +81,8 @@ msgstr ""
 #. module: pos_scale_webusb
 #: model_terms:ir.ui.view,arch_db:pos_scale_webusb.res_config_settings_view_form
 msgid "Weigh with a scale connected by USB to this device, without an IoT Box"
-msgstr "Pesar con una balanza conectada por USB a este dispositivo, sin Caja IoT"
+msgstr ""
+"Pesar con una balanza conectada por USB a este dispositivo, sin Caja IoT"
 
 #. module: pos_scale_webusb
 #. odoo-javascript
