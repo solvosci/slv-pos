@@ -28,6 +28,9 @@ choosing unit and pieces (not before):
 
 - Two pieces weighed together: weigh them in the first one and confirm the
   next one with the scale empty.
+- *Previous* discards the last weight to weigh that piece again.
 - Closing the scale screen works as *Discard*.
-- If the scale fails, the popup opens after the error to type the weights.
+- If the scale fails, the popup opens after the error to go on typing the
+  weights from the next piece.
+- *Weigh with scale* in the popup goes back to the scale from the next piece.
 - The pieces button and refunds in the ticket screen also weigh on the scale.

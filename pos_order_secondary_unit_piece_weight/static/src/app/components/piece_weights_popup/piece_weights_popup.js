@@ -13,7 +13,8 @@ import { Numpad } from "@point_of_sale/app/components/numpad/numpad";
  * Type the weight of each piece, weighed one by one on a scale that is not
  * connected to the PoS. 0 skips a piece already weighed together with the
  * previous one. A piece already weighed can be weighed again with *Previous*
- * or by clicking it. Resolves with { total } once every piece is done.
+ * or by clicking it. Resolves with { total } once every piece is done, or
+ * with { weights } to go on weighing on the scale.
  */
 export class PieceWeightsPopup extends Component {
     static template = "pos_order_secondary_unit_piece_weight.PieceWeightsPopup";
@@ -22,10 +23,12 @@ export class PieceWeightsPopup extends Component {
         productName: String,
         pieces: Number,
         uomName: { type: String, optional: true },
+        weights: { type: Array, optional: true },
+        canWeighWithScale: { type: Boolean, optional: true },
         getPayload: Function,
         close: Function,
     };
-    static defaultProps = { uomName: "" };
+    static defaultProps = { uomName: "", weights: [], canWeighWithScale: false };
 
     setup() {
         this.numberBuffer = useService("number_buffer");
@@ -35,7 +38,11 @@ export class PieceWeightsPopup extends Component {
         useHotkey("enter", () => this.next());
         useHotkey("escape", () => this.props.close());
         // weights: pieces weighed so far (always 1..n); index: piece on screen.
-        this.state = useState({ buffer: "", weights: [], index: 0 });
+        this.state = useState({
+            buffer: "",
+            weights: [...this.props.weights],
+            index: this.props.weights.length,
+        });
     }
 
     get title() {
@@ -128,5 +135,10 @@ export class PieceWeightsPopup extends Component {
             this.props.getPayload({ total: this.total });
             this.props.close();
         }
+    }
+
+    weighWithScale() {
+        this.props.getPayload({ weights: [...this.state.weights] });
+        this.props.close();
     }
 }

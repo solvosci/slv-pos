@@ -6,11 +6,15 @@ import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 
 ScaleScreen.props.pieces = { type: Number, optional: true };
+ScaleScreen.props.weights = { type: Array, optional: true };
 
 patch(ScaleScreen.prototype, {
     setup() {
         super.setup(...arguments);
-        this.pieceState = useState({ current: 1, total: 0 });
+        this.pieceState = useState({ current: 1 });
+        if (this.props.weights) {
+            this.pieceState.current = this.props.weights.length + 1;
+        }
     },
 
     get isLastPiece() {
@@ -24,16 +28,22 @@ patch(ScaleScreen.prototype, {
         });
     },
 
+    previous() {
+        this.props.weights.pop();
+        this.pieceState.current = this.props.weights.length + 1;
+    },
+
     confirm() {
         if (!this.props.pieces) {
             return super.confirm();
         }
-        this.pieceState.total = this.pieceState.total + this.scale.confirmWeight();
-        if (this.pieceState.current < this.props.pieces) {
-            this.pieceState.current = this.pieceState.current + 1;
+        this.props.weights.push(this.scale.confirmWeight());
+        if (this.props.weights.length < this.props.pieces) {
+            this.pieceState.current = this.props.weights.length + 1;
             return;
         }
-        this.props.getPayload(this.pieceState.total);
+        const total = this.props.weights.reduce((sum, weight) => sum + weight, 0);
+        this.props.getPayload(total);
         this.props.close();
     },
 });
